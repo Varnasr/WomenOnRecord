@@ -1058,6 +1058,12 @@
       { label: t('cx.n6.b'), get: function (p) { return n5(p); }, dp: 1 },
       { label: t('cx.n6.a'), get: function (p) { return n6(p); }, dp: 1 },
       { label: t('cx.n6.chg'), get: function (p) { var a = n6(p), b = n5(p); return a == null || b == null ? null : Math.round((a - b) * 10) / 10; }, dp: 1 }]);
+    var x = function (code, per) { return function (p) { return cv('nfhs', code, p, per); }; };
+    placeTable($('n6xTable'), [
+      { label: t('cx.n6.pr', { r: '2019-21' }), get: x('NFHS6_FS_PREG_PHY_PREV', R5), dp: 1 },
+      { label: t('cx.n6.pr', { r: '2023-24' }), get: x('NFHS6_FS_PREG_PHY', R6), dp: 1 },
+      { label: t('cx.n6.sv', { r: '2019-21' }), get: x('NFHS6_FS_SV18_PREV', R5), dp: 1 },
+      { label: t('cx.n6.sv', { r: '2023-24' }), get: x('NFHS6_FS_SV18', R6), dp: 1 }]);
     // NCW
     var CY = [2020, 2021, 2022, 2023, 2024];
     var NY = CY.concat([2025]), LY = NY[NY.length - 1];
