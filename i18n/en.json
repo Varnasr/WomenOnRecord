@@ -391,5 +391,7 @@
  "cx.n6.b": "2019-21",
  "cx.n6.chg": "Change in points",
  "states.chg.cap": "{crime}, cases recorded for every lakh women in {to} and {from}, by state.",
- "states.chg.note": "Cases recorded in India fell from {a} in 2019 to {b} in 2020 and rose to {c} in 2021, so a comparison that starts in 2020 starts from the lowest year, and 2019 is the default."
+ "states.chg.note": "Cases recorded in India fell from {a} in 2019 to {b} in 2020 and rose to {c} in 2021, so a comparison that starts in 2020 starts from the lowest year, and 2019 is the default.",
+ "cx.n6.pr": "Physical violence in pregnancy, {r}",
+ "cx.n6.sv": "Sexual violence by age 18, {r}"
 }

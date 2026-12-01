@@ -415,10 +415,10 @@
    "title": "National Family Health Survey (NFHS-6), 2023-24: India and State/UT Fact Sheets (provisional)",
    "publisher": "International Institute for Population Sciences (IIPS), Mumbai; Ministry of Health and Family Welfare, Government of India",
    "url": "https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf",
-   "retrieved_on": "2026-10-31",
-   "local_file": null,
-   "sha256": null,
-   "note": "Indicator 95 on each state sheet. Not downloaded in this session (the host presents a certificate chain this environment does not trust). Figures come from data/nfhs6/states.json in Varnasr/how-india-lives at commit 2f7bff5 and were compared with The South First, 30 May 2026, https://thesouthfirst.com/telangana/reported-spousal-violence-declines-across-india-but-rises-sharply-in-kerala-nfhs-6/ (see notes.md)."
+   "retrieved_on": "2026-12-01",
+   "local_file": "nfhs/NFHS-6_Fact_Sheets.pdf (supplied by the owner; not committed)",
+   "sha256": "59dec561e837bea060b6684a75caca84e0c982ed9e2670848521755f2ab267f9",
+   "note": "Indicators 95, 96 and 97 on each state sheet, read from the PDF text layer with pdftotext -layout. All 36 sheets have text. Each data row records its PDF page. The earlier extraction in Varnasr/how-india-lives (commit 2f7bff5) matches the PDF on all 408 cells of indicator 95. Notes in notes.md."
   }
  ]
 }
