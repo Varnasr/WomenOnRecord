@@ -40,6 +40,12 @@
   to = "/404.html"
   status = 404
   force = true
+# Netlify serves paths in lower case, so /claude.md reached the file past the rule above.
+[[redirects]]
+  from = "/claude.md"
+  to = "/404.html"
+  status = 404
+  force = true
 
 [[headers]]
   for = "/*"
