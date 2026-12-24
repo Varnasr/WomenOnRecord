@@ -1557,7 +1557,71 @@
     $('ctUn').textContent = t('ct.un.p1', { never: fmt(cv('nfhs', 'NFHS5_HS_NEVER_TOLD', 'All India'), 1), sought: fmt(cv('nfhs', 'NFHS5_HS_SOUGHT', 'All India'), 1) });
   }
 
-  var PAGES = { regions: regions, updates: updates, corrections: corrections, explore: explore, context: context, home: home, protests: protests, courts: courts, states: states, 'north-east': northEast, state: state, crimes: crimes, crime: crime, method: method, counting: counting, path: pathPage };
+  // ---------- review of the year ----------
+  // Every figure and count on this page is worked out from the data files when it loads, and the
+  // page is English only, like What's new. Sentences that name a year take it from the data.
+  function review() {
+    var ly = D.years[D.years.length - 1], py = ly - 1, y0 = D.years[0], ai = 'All India';
+    var at = function (code, y) { var r = cases(code, ai), i = D.years.indexOf(y); return r && r[i] != null ? r[i] : null; };
+    var chg = function (a, b) { return a == null || b == null || !a ? null : (b - a) / a * 100; };
+    var sg = function (v) { return v == null ? '–' : Math.abs(v) < 0.05 ? '0.0%' : (v > 0 ? '+' : '') + fmt(v, 1) + '%'; };
+    var tot0 = at('TOTAL', y0), totP = at('TOTAL', py), totL = at('TOTAL', ly);
+    var rP = S('TOTAL', 'rate', ai, py), rL = S('TOTAL', 'rate', ai, ly);
+    var dir = totL < totP ? 'fewer' : 'more';
+    $('rvIntro').textContent = 'Women on Record opened in October 2026. The latest figures it holds from the National Crime Records Bureau are for ' + ly +
+      ', so this page reviews those records, the other sources added beside them in 2026 and the changes made to the site. A record is a case registered by the police, and a higher or lower count does not show more or less violence.';
+    $('rvLead').textContent = 'NCRB recorded ' + fmt(totL, 0) + ' crimes against women in ' + ly + ', ' + fmt(Math.abs(totL - totP), 0) + ' ' + dir + ' than in ' + py +
+      ', a change of ' + sg(chg(totP, totL)) + '. The recorded rate was ' + fmt(rL, 1) + ' for every lakh women, against ' + fmt(rP, 1) + ' in ' + py +
+      '. The total is ' + fmt(Math.abs(chg(tot0, totL)), 0) + '% ' + (totL < tot0 ? 'below' : 'above') + ' its level in ' + y0 + ', the first year the charts on this site cover.';
+    var rows = [['TOTAL', 'All crimes against women'], ['RAPE', 'Rape'], ['POCSO_TOTAL', 'POCSO Act, girl victims'], ['ASSAULT_MODESTY', 'Assault with intent to outrage modesty'],
+      ['CRUELTY', 'Cruelty by husband or relatives'], ['DOWRY_DEATH', 'Dowry deaths'], ['KIDNAP', 'Kidnapping and abduction'], ['CYBER', 'Cyber crimes against women']];
+    var h = '<thead><tr><th scope="col">Heading</th><th scope="col">' + py + '</th><th scope="col">' + ly + '</th><th scope="col">Since ' + py + '</th><th scope="col">Since ' + y0 + '</th></tr></thead><tbody>';
+    rows.forEach(function (r) {
+      var a = at(r[0], py), b = at(r[0], ly), c = at(r[0], y0), lab = r[1];
+      if (D.heads[r[0]] && /^(TOTAL|RAPE|ASSAULT_MODESTY|CRUELTY|DOWRY_DEATH|KIDNAP|CYBER)$/.test(r[0])) lab = '<a href="/crimes/' + slug(r[0]) + '/">' + r[1] + '</a>';
+      h += '<tr' + (r[0] === 'TOTAL' ? ' class="total"' : '') + '><th scope="row">' + lab + '</th><td>' + fmt(a, 0) + '</td><td>' + fmt(b, 0) + '</td><td>' + sg(chg(a, b)) + '</td><td>' + (c == null ? '–' : sg(chg(c, b))) + '</td></tr>';
+    });
+    $('rvTable').innerHTML = h + '</tbody>';
+    $('rvNote').textContent = 'These are cases registered, all India. Kidnapping and abduction includes the BNS sections that NCRB printed under separate headings in ' + ly +
+      ', so that ' + ly + ' can be set beside earlier years. NCRB files most rape of girls under the POCSO Act, so the POCSO row is read together with the rape row. Counts of a few thousand or fewer, such as cyber crime, move a good deal from one year to the next.';
+
+    var up = [], down = [];
+    STATES().forEach(function (p) {
+      var r = cases('TOTAL', p.id), i = D.years.indexOf(ly), d = r && r[i] != null && r[i - 1] != null ? r[i] - r[i - 1] : null;
+      if (d == null || d === 0) return;
+      (d > 0 ? up : down).push({ n: place(p.id), d: d });
+    });
+    up.sort(function (a, b) { return b.d - a.d; }); down.sort(function (a, b) { return a.d - b.d; });
+    $('rvStates').textContent = 'Of the ' + (up.length + down.length) + ' states and union territories that recorded a different number of cases from ' + py + ', ' + up.length + ' recorded more and ' + down.length + ' recorded fewer. ' +
+      (up.length ? 'The largest rise in a count was in ' + up[0].n + ', with ' + fmt(up[0].d, 0) + ' more cases. ' : '') +
+      (down.length ? 'The largest fall was in ' + down[0].n + ', with ' + fmt(-down[0].d, 0) + ' fewer.' : '');
+
+    var NF5 = 'NFHS-5 (2019-21)', NF6 = 'NFHS-6 (2023-24)';
+    var ncw = cv('ncw', 'ncw_complaints_total', ai, '2025'), ncwP = cv('ncw', 'ncw_complaints_total', ai, '2024'), ncwUp = cv('ncw', 'ncw_complaints_total', 'Uttar Pradesh', '2025');
+    var s5 = cv('nfhs', 'NFHS6_FS_SPV_POS_PREV', ai, NF5), s6 = cv('nfhs', 'NFHS6_FS_SPV_POS', ai, NF6), v5 = cv('nfhs', 'NFHS6_FS_SV18_PREV', ai, NF5), v6 = cv('nfhs', 'NFHS6_FS_SV18', ai, NF6);
+    var li = function (txt) { var e = node('li', txt); $('rvSources').appendChild(e); };
+    $('rvSources').textContent = '';
+    li('The National Commission for Women received ' + fmt(ncw, 0) + ' complaints in 2025, against ' + fmt(ncwP, 0) + ' in 2024. Uttar Pradesh accounted for ' + fmt(ncwUp / ncw * 100, 0) + '% of them. A complaint is counted when it reaches the Commission, so the figure follows who knows to write to it as well as what happened.');
+    li('The fact sheets of the 2023-24 National Family Health Survey put spousal violence among ever-married women aged 18 to 49 at ' + fmt(s6, 1) + '% for India, against ' + fmt(s5, 1) + '% in 2019-21. Sexual violence by age 18 stands at ' + fmt(v6, 1) + '% against ' + fmt(v5, 1) + '%. The fact sheets are provisional.');
+
+    var parts = function (U, C) {
+      var all = []; U.entries.forEach(function (e) { e.items.forEach(function () { all.push(e.date); }); });
+      var first = U.entries[U.entries.length - 1].date, byM = {}, order = [];
+      all.forEach(function (d) { var m = d.slice(0, 7); if (!byM[m]) { byM[m] = 0; order.push(m); } byM[m]++; });
+      $('rvSite').textContent = 'Since ' + dated(first) + ' the What\'s new page has listed ' + all.length + ' additions, and the Corrections page has listed ' + C.entries.length + ' ' + (C.entries.length === 1 ? 'change to a figure or a claim' : 'changes to figures or claims') + '. The additions fall in these months.';
+      $('rvMonths').textContent = '';
+      order.sort().forEach(function (m) {
+        var name = new Date(m + '-01T00:00:00Z').toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+        $('rvMonths').appendChild(node('li', name + ': ' + byM[m] + ' ' + (byM[m] === 1 ? 'addition' : 'additions')));
+      });
+    };
+    Promise.all([fetch(ver('/data/updates.json')).then(function (r) { return r.json(); }), fetch(ver('/data/corrections.json')).then(function (r) { return r.json(); })])
+      .then(function (r) { parts(r[0], r[1]); }).catch(function () { $('rvSite').textContent = 'The list could not be loaded.'; });
+
+    $('rvNext').textContent = 'NCRB has not published an edition of Crime in India after ' + ly + '. When it does, the charts will extend to the new year, and the Data and method page explains why the figures stop where they do. The National Commission for Women\'s complaints for 2026 will be added once the year is complete.';
+  }
+
+  var PAGES = { review: review, regions: regions, updates: updates, corrections: corrections, explore: explore, context: context, home: home, protests: protests, courts: courts, states: states, 'north-east': northEast, state: state, crimes: crimes, crime: crime, method: method, counting: counting, path: pathPage };
   function renderAll() {
     if (PAGES[PAGE]) PAGES[PAGE]();
     toc(); covers(); links(); wireTips(); tools(); anchors(); setTimeout(jump, 50);
@@ -1641,11 +1705,11 @@
     if ($('crimePick')) $('crimePick').addEventListener('change', function () { location.href = link('/crimes/' + slug(this.value) + '/'); });
     var want = [fetch(ver('/data/site.json')).then(function (r) { return r.json(); })];
     if (PAGE === 'states' || PAGE === 'state') want.push(fetch(ver('/data/geo/india.json')).then(function (r) { return r.json(); }));
-    if (PAGE === 'context' || PAGE === 'counting' || PAGE === 'path') want.push(fetch(ver('/data/context.json')).then(function (r) { return r.json(); }));
+    if (PAGE === 'context' || PAGE === 'counting' || PAGE === 'path' || PAGE === 'review') want.push(fetch(ver('/data/context.json')).then(function (r) { return r.json(); }));
     if (PAGE === 'explore') want.push(fetch(ver('/data/explore.json')).then(function (r) { return r.json(); }));
     if (PAGE === 'regions' || PAGE === 'states') want.push(fetch(ver('/data/regions.json')).then(function (r) { return r.json(); }));
     Promise.all(want).then(function (res) {
-      D = res[0]; st.year = D.years[D.years.length - 1]; if (PAGE === 'context' || PAGE === 'counting' || PAGE === 'path') X = res[1]; else if (PAGE === 'explore') E = res[1]; else if (PAGE === 'regions') RG = res[1]; else { GEO = res[1] || null; if (PAGE === 'states') RG = res[2]; }
+      D = res[0]; st.year = D.years[D.years.length - 1]; if (PAGE === 'context' || PAGE === 'counting' || PAGE === 'path' || PAGE === 'review') X = res[1]; else if (PAGE === 'explore') E = res[1]; else if (PAGE === 'regions') RG = res[1]; else { GEO = res[1] || null; if (PAGE === 'states') RG = res[2]; }
       if (GEO) project();
       setLang(lang);
     }).catch(function (e) {
