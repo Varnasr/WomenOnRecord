@@ -667,3 +667,42 @@ html[lang='ur'] .meth dd, html[lang='ur'] .meth dt { line-height: 2; }
   html.secbar .toc ol { padding-inline: 28px; }
 }
 @media print { html.secbar .toc { display: none !important; } }
+
+/* ---------- the one-page state sheet ---------- */
+.sheet { display: none; }
+.sheetp { margin: 0; }
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body[data-place] > *:not(.page) { display: none !important; }
+  body[data-place] .page > *:not(main) { display: none !important; }
+  body[data-place] .page { padding: 0; margin: 0; max-width: none; }
+  body[data-place] main > *:not(#stateSheet) { display: none !important; }
+  body[data-place] { background: #fff; color: #000; }
+  body[data-place] main { padding: 0; margin: 0; max-width: none; }
+  #stateSheet { display: block; font-size: 9.5pt; line-height: 1.35; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #stateSheet h1 { font-size: 22pt; margin: 0 0 2pt; }
+  #stateSheet h2 { font-size: 11pt; margin: 8pt 0 3pt; border-top: 1.5pt solid #000; padding-top: 4pt; }
+  #stateSheet .sheetsub { margin: 0 0 6pt; color: #333; }
+  #stateSheet .sheetlead { margin: 0 0 6pt; font-size: 10.5pt; }
+  #stateSheet .sheetiso { margin: 4pt 0; }
+  #stateSheet .sheetiso .isobig { margin: 0 0 3pt; }
+  #stateSheet .sheetiso .iso { grid-template-columns: repeat(25, 1fr); max-width: none; gap: 3pt 2pt; margin: 4pt 0; }
+  #stateSheet .sheetiso .legend { display: flex; flex-wrap: wrap; gap: 2pt 12pt; margin: 4pt 0; padding: 0; list-style: none; font-size: 8.5pt; }
+  #stateSheet .sheetiso .legend svg { height: 10pt; width: auto; vertical-align: middle; }
+  #stateSheet .sheetiso .isonote { margin: 2pt 0; font-size: 8.5pt; }
+  #stateSheet .sheetcap { margin: 3pt 0 6pt; font-size: 9pt; color: #222; }
+  #stateSheet table { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin: 4pt 0; }
+  #stateSheet th, #stateSheet td { padding: 2.5pt 4pt; border-bottom: .5pt solid #999; text-align: end; }
+  #stateSheet th[scope="row"], #stateSheet thead th:first-child { text-align: start; }
+  #stateSheet thead th { border-bottom: 1pt solid #000; }
+  #stateSheet .sheetdl { display: grid; grid-template-columns: 1fr 1fr; gap: 2pt 14pt; margin: 0; }
+  #stateSheet .sheetdl div { display: flex; justify-content: space-between; gap: 8pt; border-bottom: .5pt solid #999; padding: 2pt 0; }
+  #stateSheet .sheetdl dt, #stateSheet .sheetdl dd { margin: 0; }
+  #stateSheet .sheetdl dd { font-weight: 700; }
+  #stateSheet .sheetfoot { margin-top: 8pt; font-size: 8.5pt; color: #222; }
+  #stateSheet a { color: #000; text-decoration: none; }
+  html[lang="ur"] #stateSheet, html[lang="ur"] #stateSheet * { line-height: 1.55; }
+  html[lang="ur"] #stateSheet { font-size: 8.5pt; }
+  html[lang="ur"] #stateSheet .isobig b { font-size: 34pt; }
+  html[lang="ur"] #stateSheet .isobig span { font-size: 11pt; max-width: none; }
+}
