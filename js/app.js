@@ -717,7 +717,7 @@
   function state() {
     var p = placeFromPage();
     $('h-state').textContent = place(p);
-    document.title = place(p) + ' · Women on Record';
+    document.title = place(p) + ' | Women on Record';
     var YL = D.years[D.years.length - 1], tot = S('TOTAL', 'cases', p, YL), r = S('TOTAL', 'rate', p, YL), ri = S('TOTAL', 'rate', 'All India', YL);
     $('stateIntro').textContent = t('state.intro', { s: place(p), pop: fmt(S('FEMALE_POP', 'population_lakh', p, YL), 1), tot: fmt(tot, 0), r: fmt(r, 1), ri: fmt(ri, 1) });
     var y1 = D.years[D.years.length - 1];
@@ -843,7 +843,7 @@
     pk.innerHTML = CRIMES.map(function (x) { return '<option value="' + x + '">' + head(x) + '</option>'; }).join('');
     pk.value = c;
     $('h-crime').textContent = head(c);
-    document.title = head(c) + ' · Women on Record';
+    document.title = head(c) + ' | Women on Record';
     var la = $('crimeLaw'); la.textContent = law(c); la.href = '/law/#' + (LAW_ROW[c] || 'crimes'); la.hidden = !law(c);
     if (la.previousSibling && la.previousSibling.nodeType === 3) la.previousSibling.textContent = law(c) ? ' · ' : '';
     var v = cases(c, 'All India'), y0 = D.years[0], y1 = D.years[D.years.length - 1];

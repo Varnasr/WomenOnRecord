@@ -114,7 +114,7 @@ def structured(url):
 def render(shell, meta, content, url, attrs='', v=None, build=''):
     nav = '\n'.join(f'      <a href="{h}"' + (' class="grp"' if h in NAV_GROUP_STARTS else '') + f' data-i18n="{k}"' + (' aria-current="page"' if url.startswith(h) or url.startswith(tuple(ALSO.get(h, ()))) else '') + f'>{t}</a>'
                     for h, k, t in NAV)
-    title = meta['title'] if meta['title'] == 'Women on Record' else meta['title'] + ' · Women on Record'
+    title = meta['title'] if meta['title'].startswith('Women on Record |') else meta['title'] + ' | Women on Record'
     out = shell
     for k, val in {'title': html.escape(title), 'desc': html.escape(meta['desc']), 'url': url, 'nav': nav,
                  'page': meta.get('page', ''), 'body_attrs': attrs, 'content': content.rstrip('\n'),
