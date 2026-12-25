@@ -56,10 +56,11 @@
       ln.id = 'font-' + lang; ln.rel = 'stylesheet'; ln.href = ver(meta.font);
       document.head.appendChild(ln);
     }
-    $('lang').value = lang;
-    $('tnote').hidden = lang === 'en';
+    if ($('lang')) $('lang').value = lang;
+    if ($('tnote')) $('tnote').hidden = lang === 'en';
     document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
-    try { localStorage.setItem('wor-lang', lang); } catch (e) {}
+    // a chart embedded on another site must not change the language chosen on this one
+    if (PAGE !== 'embed') try { localStorage.setItem('wor-lang', lang); } catch (e) {}
     var u = new URL(location.href);
     if (lang === 'en') u.searchParams.delete('lang'); else u.searchParams.set('lang', lang);
     history.replaceState(null, '', u);
@@ -1401,6 +1402,15 @@
     // the years are kept left to right inside a right-to-left line, so a range reads 2014-2024 in Urdu too
     return t('src.ncrb') + (ys.length ? ' · \u2066' + (a === b ? a : a + '-' + b) + '\u2069' : '');
   }
+  // What to embed for a chart on this page, or nothing for a chart that has no embed.
+  function embedSpec(box) {
+    var id = box.id;
+    if (id === 'heroIso' || id === 'field') return { chart: 'iso', place: 'india', crime: slug(id === 'field' ? st.crime : 'RAPE'), title: 'the hundred women' };
+    if (id === 'stateIso') return { chart: 'iso', place: slug(body.dataset.place), title: 'the hundred women' };
+    if (id === 'trendChart') return { chart: 'trend', crime: slug(body.dataset.crime), mode: st.trend, title: 'trend by year' };
+    if (id === 'tileChart') return { chart: 'tiles', head: slug(st.head), measure: st.measure, title: 'state by state' };
+    return null;
+  }
   function tools() {
     document.querySelectorAll('main figure.chart, main figure.isofig, main figure.field, main figure.map').forEach(function (fig) {
       if (fig.querySelector('.tools') || fig.querySelector('figure')) return;
@@ -1408,7 +1418,8 @@
       var id = box.id || sectionOf(fig), name = (location.pathname.replace(/^\/|\/$/g, '').replace(/\//g, '-') || 'womenonrecord') + '-' + id;
       var bar = document.createElement('div'); bar.className = 'tools';
       bar.innerHTML = '<button type="button" data-t="png">PNG</button><button type="button" data-t="svg">SVG</button><button type="button" data-t="csv">CSV</button>' +
-        '<a class="wa" data-t="wa" target="_blank" rel="noopener">' + t('tools.wa') + '</a><button type="button" data-t="link">' + t('tools.link') + '</button>';
+        '<a class="wa" data-t="wa" target="_blank" rel="noopener">' + t('tools.wa') + '</a><button type="button" data-t="link">' + t('tools.link') + '</button>' +
+        (embedSpec(box) ? '<button type="button" data-t="embed">' + t('tools.embed') + '</button>' : '');
       var wa = bar.querySelector('.wa');
       var setWa = function () { wa.href = 'https://wa.me/?text=' + encodeURIComponent(finding(fig).replace(/\s+/g, ' ').trim() + '\n' + pageUrl(sectionOf(fig))); };
       setWa(); wa.addEventListener('mouseenter', setWa); wa.addEventListener('focus', setWa);
@@ -1419,6 +1430,7 @@
         else if (k === 'svg') C.saveSvg(box, chartTitle(fig), foot, name);
         else if (k === 'csv' && box.__csv) C.saveCsv(box.__csv, name);
         else if (k === 'link') copy(pageUrl(sectionOf(fig)), b);
+        else if (k === 'embed') { var sp = embedSpec(box); if (sp) copy(embedCode(sp, lang), b); }
         else if (k === 'wa') setWa();
       });
       bar.__box = box;
@@ -1634,8 +1646,91 @@
     $('rvNext').textContent = 'NCRB has not published an edition of Crime in India after ' + ly + '. When it does, the charts will extend to the new year, and the Data and method page explains why the figures stop where they do. The National Commission for Women\'s complaints for 2026 will be added once the year is complete.';
   }
 
-  var PAGES = { review: review, regions: regions, updates: updates, corrections: corrections, explore: explore, context: context, home: home, protests: protests, courts: courts, states: states, 'north-east': northEast, state: state, crimes: crimes, crime: crime, method: method, counting: counting, path: pathPage };
+
+  // ---------- charts to embed on other sites ----------
+  // /embed/ draws one chart with no header or footer, from the same code as the page it
+  // came from. The address says which: ?chart=iso|trend|tiles, with place, crime, head,
+  // measure, mode, lang and theme as that chart needs. Nothing here is typed: the figures
+  // come from data/site.json like every other page.
+  var EMBED_H = { iso: 900, trend: 560, tiles: 700 };
+  function bySlug(list, s, dflt) { for (var i = 0; i < list.length; i++) if (slug(list[i]) === s) return list[i]; return dflt; }
+  function embedPlace(s) { var p = STATES().filter(function (x) { return slug(x.id) === s; })[0]; return p ? p.id : null; }
+  function embedCode(spec, lng) {
+    var u = ['chart=' + spec.chart];
+    ['place', 'crime', 'head', 'measure', 'mode'].forEach(function (k) { if (spec[k]) u.push(k + '=' + spec[k]); });
+    if (lng && lng !== 'en') u.push('lang=' + lng);
+    if (spec.theme) u.push('theme=' + spec.theme);
+    var src = 'https://www.womenonrecord.net/embed/?' + u.join('&');
+    return '<iframe src="' + src + '" title="Women on Record: ' + (spec.title || 'chart') + '" width="100%" height="' + EMBED_H[spec.chart] +
+      '" style="border:0;max-width:640px" loading="lazy"></iframe>';
+  }
+  function embed() {
+    var q = new URL(location.href).searchParams, chart = q.get('chart') || 'iso', y = D.years[D.years.length - 1];
+    var fig = $('emFig'), foot = $('emFoot'), from = y, to = y, path = '/', title = '';
+    fig.innerHTML = ''; fig.className = chart === 'trend' || chart === 'tiles' ? 'emfig chart' : 'emfig isofig';
+    if (chart === 'trend') {
+      var c = bySlug(CRIMES, q.get('crime'), 'RAPE');
+      body.dataset.crime = c; st.trend = q.get('mode') === 'rate' ? 'rate' : 'cases';
+      fig.innerHTML = '<h1 class="emtitle" id="emTitle"></h1><div id="trendChart"></div><figcaption id="trendCap"></figcaption>';
+      trend(); title = crimeName(c); from = D.long.years[0]; path = '/crimes/' + slug(c) + '/';
+    } else if (chart === 'tiles') {
+      st.head = bySlug(MAPHEADS, q.get('head'), 'RAPE'); st.measure = q.get('measure') === 'cases' ? 'cases' : 'rate';
+      fig.innerHTML = '<h1 class="emtitle" id="emTitle"></h1><div id="tileChart"></div><figcaption id="tileCap"></figcaption>';
+      tileMap(); title = head(st.head); from = D.years[0]; path = '/states/';
+    } else {
+      var pid = q.get('place') && q.get('place') !== 'india' ? embedPlace(q.get('place')) : null, o, cap;
+      if (pid) {
+        o = pc('STATE', pid, y); title = place(pid); path = '/states/' + slug(pid) + '/';
+        cap = t('state.iso.cap', { s: place(pid), n: fmt(o.ct, 0), y: y, conv: fmt(o.conv, 0), pend: fmt(o.ptr, 0), share: isoParts(o)[3] });
+        fig.innerHTML = '<h1 class="emtitle" id="emTitle"></h1><div id="emIso">' + isoBlock(o, lc(t('tab.TOTAL')), y) + '</div><figcaption></figcaption>';
+      } else {
+        var cr = bySlug(FIR, q.get('crime'), 'RAPE'), nm = lc(crimeName(cr));
+        o = pc(cr, 'All India', y); title = t('india') + ' · ' + crimeName(cr); path = '/courts/';
+        cap = t('iso.cap', { crime: nm, y: y, conv: '<b>' + fmt(o.conv, 0) + '</b>', pend: fmt(o.ptr, 0), share: isoParts(o)[3] });
+        fig.innerHTML = '<h1 class="emtitle" id="emTitle"></h1><div id="emIso">' + isoBlock(o, nm, y) + '</div><figcaption></figcaption>';
+      }
+      fig.querySelector('figcaption').innerHTML = cap;
+    }
+    $('emTitle').textContent = title;
+    document.title = title + ' | Women on Record';
+    var rng = from === to ? '' : ' · \u2066' + from + '-' + to + '\u2069', one = from === to ? ' · ' + y : '';
+    foot.innerHTML = t('src.ncrb') + rng + one + ' · <a href="' + path + '">Women on Record</a> · ' + t('foot.lic');
+    // Links leave the frame, in a new tab, and go to the site's own address.
+    document.querySelectorAll('#main a[href^="/"]').forEach(function (a) {
+      a.setAttribute('href', location.origin + a.getAttribute('href')); a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener');
+    });
+    // A host page that listens for this can fit the frame to the chart.
+    var tell = function () { try { parent.postMessage({ type: 'wor-embed-height', height: Math.ceil($('main').getBoundingClientRect().height) }, '*'); } catch (e) {} };
+    tell(); setTimeout(tell, 300);
+  }
+  // The page that writes the embed code, with a live preview.
+  function chartsPage() {
+    var a = $('bdChart'), pl = $('bdPlace'), cr = $('bdCrime'), hd = $('bdHead'), ms = $('bdMeasure'), md = $('bdMode'), lg = $('bdLang'), th = $('bdTheme');
+    if (!pl.options.length) {
+      pl.innerHTML = '<option value="india">All India</option>' + STATES().slice().sort(byName).map(function (p) { return '<option value="' + slug(p.id) + '">' + p.name + '</option>'; }).join('');
+      cr.innerHTML = CRIMES.map(function (c) { return '<option value="' + slug(c) + '">' + D.heads[c].label + '</option>'; }).join('');
+      hd.innerHTML = MAPHEADS.map(function (c) { return '<option value="' + slug(c) + '">' + D.heads[c].label + '</option>'; }).join('');
+      var go2 = function () { chartsPage(); };
+      [a, pl, cr, hd, ms, md, lg, th].forEach(function (el) { el.addEventListener('change', go2); });
+      $('bdCopy').addEventListener('click', function () { copy($('bdCode').value, this); });
+    }
+    var kind = a.value;
+    $('bdPlaceL').hidden = kind !== 'iso'; $('bdCrimeL').hidden = kind === 'tiles' || (kind === 'iso' && pl.value !== 'india');
+    $('bdHeadL').hidden = kind !== 'tiles'; $('bdMeasureL').hidden = kind !== 'tiles'; $('bdModeL').hidden = kind !== 'trend';
+    var spec = { chart: kind, theme: th.value || null, title: kind === 'iso' ? 'the hundred women' : kind === 'trend' ? 'trend by year' : 'state by state' };
+    if (kind === 'iso') { if (pl.value !== 'india') spec.place = pl.value; else { spec.place = 'india'; spec.crime = cr.value; } }
+    if (kind === 'trend') { spec.crime = cr.value; spec.mode = md.value; }
+    if (kind === 'tiles') { spec.head = hd.value; spec.measure = ms.value; }
+    var code = embedCode(spec, lg.value);
+    $('bdCode').value = code;
+    var pv = $('bdPreview'), src = code.match(/src="([^"]+)"/)[1].replace('https://www.womenonrecord.net', location.origin);  // the preview uses this site, the code names the live one
+    if (pv.getAttribute('src') !== src) pv.setAttribute('src', src);
+    pv.style.height = EMBED_H[kind] + 'px';
+  }
+
+  var PAGES = { charts: chartsPage, review: review, regions: regions, updates: updates, corrections: corrections, explore: explore, context: context, home: home, protests: protests, courts: courts, states: states, 'north-east': northEast, state: state, crimes: crimes, crime: crime, method: method, counting: counting, path: pathPage };
   function renderAll() {
+    if (PAGE === 'embed') { embed(); return; }
     if (PAGES[PAGE]) PAGES[PAGE]();
     toc(); covers(); links(); wireTips(); tools(); anchors(); setTimeout(jump, 50);
   }
@@ -1670,7 +1765,13 @@
   function init() {
     if (oldHash()) return;
     var q = new URL(location.href).searchParams.get('lang'), saved = null;
-    try { saved = localStorage.getItem('wor-lang') || localStorage.getItem('sc-lang'); } catch (e) {}
+    if (PAGE !== 'embed') try { saved = localStorage.getItem('wor-lang') || localStorage.getItem('sc-lang'); } catch (e) {}
+    if (PAGE === 'embed') {
+      lang = I.dict[q] && Object.keys(I.dict[q]).length ? q : 'en';
+      fetch(ver('/data/site.json')).then(function (r) { return r.json(); }).then(function (res) { D = res; st.year = D.years[D.years.length - 1]; setLang(lang); })
+        .catch(function () { $('emFoot').textContent = 'The chart could not be loaded.'; });
+      return;
+    }
     // A language is offered once it is translated. A string not yet translated falls back to English in t().
     var ready = function (l) { return l === 'en' || Object.keys(I.dict[l] || {}).length > 0; };
     Array.prototype.slice.call($('lang').options).forEach(function (o) { if (!ready(o.value)) o.remove(); });

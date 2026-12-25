@@ -47,7 +47,7 @@ def digest(b):
 def versions():
     v = {a: digest(open(os.path.join(ROOT, a), 'rb').read()) for a in ASSETS}
     src = b''.join(open(os.path.join(SITE, d, f), 'rb').read() for d, fs in
-                   [('', ['shell.html'])] + [('pages', sorted(os.listdir(os.path.join(SITE, 'pages'))))] for f in fs)
+                   [('', ['shell.html', 'embed.html'])] + [('pages', sorted(os.listdir(os.path.join(SITE, 'pages'))))] for f in fs)
     build = digest((json.dumps(v, sort_keys=True)).encode() + src)
     return v, build
 
@@ -125,8 +125,12 @@ def render(shell, meta, content, url, attrs='', v=None, build=''):
     if '{{' in out: raise SystemExit(f'{url}: unfilled placeholder')
     return stamp(out, v)
 
+NOINDEX = set()
+
 def pages():
+    NOINDEX.clear()
     shell = open(os.path.join(SITE, 'shell.html'), encoding='utf-8').read().replace('{last}', last_year())
+    embed_shell = open(os.path.join(SITE, 'embed.html'), encoding='utf-8').read().replace('{last}', last_year())
     site = json.load(open(os.path.join(ROOT, 'data', 'site.json'), encoding='utf-8'))
     v, build = versions()
     R = lambda *a, **k: render(*a, v=v, build=build, **k)
@@ -147,12 +151,13 @@ def pages():
                 u = f'/crimes/{slug(c)}/'
                 out[u.strip('/') + '/index.html'] = R(shell, m, content, u, f' data-crime="{c}"')
         else:
-            out[meta['out']] = R(shell, meta, content, meta['url'])
+            out[meta['out']] = R(embed_shell if meta.get('shell') == 'embed' else shell, meta, content, meta['url'])
+            if meta.get('noindex'): NOINDEX.add(meta['url'])
     # Every page, with its five translations, for search engines. The 404 page is left out.
     # The ?lang= URLs stay listed although the HTML the server sends names the English address as
     # canonical: js/app.js rewrites the canonical to the language's own address after load, so a
     # crawler that runs script sees each translation as a page of its own.
-    urls = sorted('/' + k[:-len('index.html')] for k in out if k.endswith('index.html'))
+    urls = sorted(u for u in ('/' + k[:-len('index.html')] for k in out if k.endswith('index.html')) if u not in NOINDEX)
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
     for u in urls:

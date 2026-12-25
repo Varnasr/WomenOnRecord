@@ -37,6 +37,19 @@ for kind in ('states', 'crimes'):
 
 toml = open(os.path.join(ROOT, 'netlify.toml'), encoding='utf-8').read()
 csp = re.search(r'Content-Security-Policy = "([^"]+)"', toml).group(1)
+# Framing: only /embed/ may be framed by other sites. The policy for every path must not carry
+# frame-ancestors, and every other page (the home page, the 404 page and each top-level folder
+# that holds an index.html) must have a rule that forbids it, and the rule repeats the whole policy.
+if 'frame-ancestors' in csp: fail.append('the CSP for /* names frame-ancestors, so /embed/ could not be framed')
+rules = re.findall(r'for = "([^"]+)"\s*\[headers\.values\]\s*Content-Security-Policy = "([^"]+)"', toml)
+denied = set()
+for path, pol in rules:
+    if 'frame-ancestors' not in pol: continue
+    denied.add(path)
+    if pol != csp + "; frame-ancestors 'none'": fail.append(f"{path}: its policy must be the policy for /* plus frame-ancestors 'none', because Netlify does not combine rules")
+need = {'/', '/index.html', '/404.html'} | {f'/{d}/*' for d in os.listdir(ROOT) if d != 'embed' and os.path.isfile(os.path.join(ROOT, d, 'index.html'))}
+for path in sorted(need - denied): fail.append(f'{path} can be framed by other sites: add a frame-ancestors rule for it in netlify.toml')
+for path in sorted(p for p in denied if p.startswith('/embed')): fail.append(f'{path} must stay open to framing')
 i18n = open(os.path.join(ROOT, 'js', 'i18n.js'), encoding='utf-8').read()
 loaded = re.sub(r'<a\s[^>]*>', '', page)  # a link is navigation, which the CSP does not govern
 loaded = re.sub(r'<script type="application/ld\+json">.*?</script>', '', loaded, flags=re.S)  # structured data names addresses, it loads nothing

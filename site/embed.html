@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{{title}}</title>
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" id="canon" href="https://www.womenonrecord.net{{url}}">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/site.css">
+<script>
+  window.WOR_BUILD = "{{build}}"; window.WOR_V = {{vmap}};
+  // A chart on another site follows that reader's device, unless the embed code asks for a theme.
+  try { var th = new URLSearchParams(location.search).get('theme'); if (th === 'light' || th === 'dark') document.documentElement.dataset.theme = th; } catch (e) {}
+</script>
+</head>
+<body data-page="{{page}}">
+<main id="main">
+<figure class="emfig" id="emFig" aria-live="polite"></figure>
+<p class="emfoot" id="emFoot"></p>
+</main>
+<script src="/js/i18n.js"></script>
+<script src="/js/charts.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>
