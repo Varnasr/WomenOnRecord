@@ -779,6 +779,33 @@
     });
     $('stateOutcomes').innerHTML = o + '</tbody>';
     $('stateOutcomes').classList.add('stack');
+    stateSheet(p, y1, o);
+  }
+  // The one-page sheet. It is hidden on screen and is the only thing printed from a state page.
+  // It is made from the same figures and sentences as the page, so the two cannot disagree.
+  function stateSheet(p, YL, oc) {
+    var el = $('stateSheet'), ym = D.years[D.years.length - 2], y0 = D.years[0], yrs = [y0, ym, YL];
+    var codes = ['TOTAL', 'RAPE', 'POCSO_TOTAL', 'ASSAULT_MODESTY', 'CRUELTY', 'DOWRY_DEATH', 'KIDNAP', 'CYBER'];
+    var h = '<h1>' + place(p) + '</h1><p class="sheetsub">' + t('src.ncrb') + ' · ' + YL + '</p>' +
+      '<p class="sheetlead">' + $('stateIntro').textContent + '</p>' +
+      '<div class="sheetiso">' + $('stateIso').innerHTML + '</div><p class="sheetcap">' + $('stateIsoCap').textContent + '</p>' +
+      '<table class="grid"><thead><tr><th scope="col">' + t('crime') + '</th>' + yrs.map(function (y) { return '<th scope="col">' + y + '</th>'; }).join('') +
+      '<th scope="col">' + t('rate24') + '</th><th scope="col">' + t('india24') + '</th></tr></thead><tbody>';
+    codes.forEach(function (c) {
+      var v = cases(c, p); if (!v || v[D.years.indexOf(YL)] == null) return;
+      h += '<tr><th scope="row">' + head(c) + '</th>' + yrs.map(function (y) { return '<td>' + fmt(v[D.years.indexOf(y)], 0) + '</td>'; }).join('') +
+        '<td>' + fmt(rc(c, p, YL), 2) + '</td><td>' + fmt(rc(c, 'All India', YL), 2) + '</td></tr>';
+    });
+    h += '</tbody></table>';
+    if (!$('stateMixNote').hidden) h += '<p class="sheetcap">' + $('stateMixNote').textContent + '</p>';
+    var m = [['POLICE', 'reported', 'o.reported', 0], ['POLICE', 'chargesheeting_rate', 'o.cs', 1], ['POLICE', 'pending_investigation_end_of_year', 'o.pinv', 0],
+             ['COURTS', 'total_for_trial', 'o.trial', 0], ['COURTS', 'convicted', 'o.conv', 0], ['COURTS', 'conviction_rate', 'o.cr', 1],
+             ['COURTS', 'pending_trial_end_of_year', 'o.ptrial', 0], ['COURTS', 'court_pendency', 'o.cp', 1]];
+    h += '<h2>' + t('state.after') + ', ' + YL + '</h2><dl class="sheetdl">' + m.map(function (x) {
+      var v = S(x[0], x[1], p, YL), pc = /rate|pendency/.test(x[1]);
+      return '<div><dt>' + t(x[2]) + '</dt><dd>' + fmt(v, x[3]) + (pc && v != null ? '%' : '') + '</dd></div>'; }).join('') + '</dl>';
+    h += '<p class="sheetfoot"><b>' + t('meth.not') + '.</b> ' + t('meth.not.v') + '. ' + t('src.ncrb') + '. womenonrecord.net/states/' + slug(p) + '/</p>';
+    el.innerHTML = h;
   }
 
   // ---------- crimes ----------
@@ -1702,6 +1729,13 @@
       $('mapMeasure').addEventListener('change', function () { st.measure = this.value; map(); tileMap(); yearMaps(); links($('rank')); });
     }
     if ($('statePick')) $('statePick').addEventListener('change', function () { go(this.value); });
+    if ($('sheetBtn')) {
+      $('sheetBtn').addEventListener('click', function () { window.print(); });
+      // The sheet is printed on white, so the dark colours are put aside while it prints.
+      var was = null;
+      addEventListener('beforeprint', function () { was = document.documentElement.dataset.theme; document.documentElement.dataset.theme = 'light'; });
+      addEventListener('afterprint', function () { if (was != null) document.documentElement.dataset.theme = was; else delete document.documentElement.dataset.theme; });
+    }
     if ($('crimePick')) $('crimePick').addEventListener('change', function () { location.href = link('/crimes/' + slug(this.value) + '/'); });
     var want = [fetch(ver('/data/site.json')).then(function (r) { return r.json(); })];
     if (PAGE === 'states' || PAGE === 'state') want.push(fetch(ver('/data/geo/india.json')).then(function (r) { return r.json(); }));
