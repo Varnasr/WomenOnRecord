@@ -1596,7 +1596,7 @@
     var rP = S('TOTAL', 'rate', ai, py), rL = S('TOTAL', 'rate', ai, ly);
     var dir = totL < totP ? 'fewer' : 'more';
     $('rvIntro').textContent = 'Women on Record opened in October 2026. The latest figures it holds from the National Crime Records Bureau are for ' + ly +
-      ', so this page reviews those records, the other sources added beside them in 2026 and the changes made to the site. A record is a case registered by the police, and a higher or lower count does not show more or less violence.';
+      ', so this page reviews those records and the other sources added beside them in 2026. A record is a case registered by the police, and a higher or lower count does not show more or less violence.';
     $('rvLead').textContent = 'NCRB recorded ' + fmt(totL, 0) + ' crimes against women in ' + ly + ', ' + fmt(Math.abs(totL - totP), 0) + ' ' + dir + ' than in ' + py +
       ', a change of ' + sg(chg(totP, totL)) + '. The recorded rate was ' + fmt(rL, 1) + ' for every lakh women, against ' + fmt(rP, 1) + ' in ' + py +
       '. The total is ' + fmt(Math.abs(chg(tot0, totL)), 0) + '% ' + (totL < tot0 ? 'below' : 'above') + ' its level in ' + y0 + ', the first year the charts on this site cover.';
@@ -1630,20 +1630,6 @@
     $('rvSources').textContent = '';
     li('The National Commission for Women received ' + fmt(ncw, 0) + ' complaints in 2025, against ' + fmt(ncwP, 0) + ' in 2024. Uttar Pradesh accounted for ' + fmt(ncwUp / ncw * 100, 0) + '% of them. A complaint is counted when it reaches the Commission, so the figure follows who knows to write to it as well as what happened.');
     li('The fact sheets of the 2023-24 National Family Health Survey put spousal violence among ever-married women aged 18 to 49 at ' + fmt(s6, 1) + '% for India, against ' + fmt(s5, 1) + '% in 2019-21. Sexual violence by age 18 stands at ' + fmt(v6, 1) + '% against ' + fmt(v5, 1) + '%. The fact sheets are provisional.');
-
-    var parts = function (U, C) {
-      var all = []; U.entries.forEach(function (e) { e.items.forEach(function () { all.push(e.date); }); });
-      var first = U.entries[U.entries.length - 1].date, byM = {}, order = [];
-      all.forEach(function (d) { var m = d.slice(0, 7); if (!byM[m]) { byM[m] = 0; order.push(m); } byM[m]++; });
-      $('rvSite').textContent = 'Since ' + dated(first) + ' the What\'s new page has listed ' + all.length + ' additions, and the Corrections page has listed ' + C.entries.length + ' ' + (C.entries.length === 1 ? 'change to a figure or a claim' : 'changes to figures or claims') + '. The additions fall in these months.';
-      $('rvMonths').textContent = '';
-      order.sort().forEach(function (m) {
-        var name = new Date(m + '-01T00:00:00Z').toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-        $('rvMonths').appendChild(node('li', name + ': ' + byM[m] + ' ' + (byM[m] === 1 ? 'addition' : 'additions')));
-      });
-    };
-    Promise.all([fetch(ver('/data/updates.json')).then(function (r) { return r.json(); }), fetch(ver('/data/corrections.json')).then(function (r) { return r.json(); })])
-      .then(function (r) { parts(r[0], r[1]); }).catch(function () { $('rvSite').textContent = 'The list could not be loaded.'; });
 
     $('rvNext').textContent = 'NCRB has not published an edition of Crime in India after ' + ly + '. When it does, the charts will extend to the new year, and the Data and method page explains why the figures stop where they do. The National Commission for Women\'s complaints for 2026 will be added once the year is complete.';
   }
