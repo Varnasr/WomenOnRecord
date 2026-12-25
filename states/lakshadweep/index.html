@@ -34,11 +34,11 @@
 <link rel="alternate" hreflang="x-default" href="https://www.womenonrecord.net/states/lakshadweep/">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/css/fonts.css?v=d6299a11d6">
-<link rel="stylesheet" href="/css/site.css?v=74178d9223">
+<link rel="stylesheet" href="/css/site.css?v=e8502e3949">
 <script>
   // The build this page came from, and a fingerprint for every file it loads
   // (scripts/build_pages.py). js/app.js reloads the page when a newer build is live.
-  window.WOR_BUILD = "2bb5cfa8cd"; window.WOR_V = {"css/fonts-bn.css":"8ce35cdc96","css/fonts-ta.css":"7ff3b862b8","css/fonts-ur.css":"c7ad4de1d1","css/fonts.css":"d6299a11d6","css/site.css":"74178d9223","data/context.csv":"4f27b13756","data/context.json":"ed203019ae","data/corrections.json":"45ef9af2d4","data/events.json":"cb28f0bdd2","data/explore.json":"1f36c376c8","data/geo/india.json":"f82dbbe582","data/regions.json":"06e8823874","data/site.json":"22ea83fbc4","data/updates.json":"7a6c6c894f","data/womenonrecord.csv":"b3c5bce116","downloads/codebook.csv":"ddfd8d05eb","downloads/context.xlsx":"85278143eb","downloads/womenonrecord.xlsx":"a959f14e1d","js/app.js":"faa42bcfdc","js/charts.js":"be32d4c8d8","js/i18n.js":"acece4c55f"};
+  window.WOR_BUILD = "d5fe08a401"; window.WOR_V = {"css/fonts-bn.css":"8ce35cdc96","css/fonts-ta.css":"7ff3b862b8","css/fonts-ur.css":"c7ad4de1d1","css/fonts.css":"d6299a11d6","css/site.css":"e8502e3949","data/context.csv":"4f27b13756","data/context.json":"ed203019ae","data/corrections.json":"45ef9af2d4","data/events.json":"cb28f0bdd2","data/explore.json":"1f36c376c8","data/geo/india.json":"f82dbbe582","data/regions.json":"06e8823874","data/site.json":"22ea83fbc4","data/updates.json":"7a6c6c894f","data/womenonrecord.csv":"b3c5bce116","downloads/codebook.csv":"ddfd8d05eb","downloads/context.xlsx":"85278143eb","downloads/womenonrecord.xlsx":"a959f14e1d","js/app.js":"e8cd5a0278","js/charts.js":"be32d4c8d8","js/i18n.js":"ab49a88128"};
   // Theme before first paint, so a dark-mode reader never sees a light flash.
   try { var t = localStorage.getItem('wor-theme') || localStorage.getItem('sc-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
@@ -106,6 +106,7 @@
         <label><span class="sr" data-i18n="pick.state">State or union territory</span>
           <select id="statePick"></select></label>
       </div>
+      <p class="sheetp"><button type="button" class="cta ghost sheetbtn" id="sheetBtn" data-i18n="sheet.print">Print a one-page sheet</button></p>
       <p class="intro" id="stateIntro"></p>
     </div>
     <svg class="locator" id="locator" role="img" aria-hidden="true"></svg>
@@ -159,6 +160,8 @@
       </div>
     </details>
   </section>
+
+  <section class="sheet" id="stateSheet" aria-hidden="true"></section>
 </main>
 </div>
 
@@ -179,8 +182,8 @@
     <button type="button" id="tourClose" data-i18n="tour.close">Close</button>
   </div>
 </div>
-<script src="/js/i18n.js?v=acece4c55f"></script>
+<script src="/js/i18n.js?v=ab49a88128"></script>
 <script src="/js/charts.js?v=be32d4c8d8"></script>
-<script src="/js/app.js?v=faa42bcfdc"></script>
+<script src="/js/app.js?v=e8cd5a0278"></script>
 </body>
 </html>
